@@ -15,6 +15,8 @@ public:
     pin_scl(_pin_scl),
     width(_width),
     height(_height),
+    cols(_width / cellWidth),
+    rows(_height / cellHeight),
     x(0),
     y(0),
     display(NULL)
@@ -24,16 +26,28 @@ public:
   void loop() override;
   String info() override;
 protected:
-  bool postHandler(const char *path, const JsonVariant& request, JsonObject& reply, bool *changed = nullptr) override;
-  bool putHandler(const char *path, const JsonVariant& request, JsonObject& reply, bool *changed = nullptr) override;
+  void getHandler(IotsaApiContext& ctx) override;
+  void putHandler(IotsaApiContext& ctx) override;
+  void postHandler(IotsaApiContext& ctx) override { putHandler(ctx); }
+#ifdef IOTSA_WITH_WEB
+  String webTitle() override { return "OLED Display"; }
+  void formHandler_args(IotsaWebContext& ctx) override;
+  void formHandler_fields(IotsaWebContext& ctx) override;
+#endif
 private:
-  void webHandler() override;
-  void printPercentEscape(String &src);
+  template<class Ctx> void _args(Ctx& ctx);
+  void home();
   void printString(String &src);
+  // Text size 1: a character cell is 6x8 pixels. x, y, cols and rows count
+  // cells, as in iotsaDisplayServer, so the two APIs mean the same.
+  static constexpr int cellWidth = 6;
+  static constexpr int cellHeight = 8;
   int pin_sda;
   int pin_scl;
   int width;
   int height;
+  int cols;
+  int rows;
   int x;
   int y;
   Adafruit_SSD1306 *display;
