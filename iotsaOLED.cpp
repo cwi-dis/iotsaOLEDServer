@@ -7,11 +7,11 @@
 unsigned long clearTime;  // time at which to turn off backlight
 
 void IotsaOLEDMod::setup() {
-  IFDEBUG IotsaSerial.printf("oledSetup %d %d %d %d", pin_sda, pin_scl, width, height);
+  IOTSA_LOG_DEBUG("oled", "setup sda %d scl %d %dx%d", pin_sda, pin_scl, width, height);
   Wire.begin(pin_sda, pin_scl);
   display = new Adafruit_SSD1306(width, height, &Wire, -1);
   if (!display->begin(SSD1306_SWITCHCAPVCC, 0x3c, false, false)) {
-    IFDEBUG IotsaSerial.println("OLED init failed");
+    IOTSA_LOG("oled", "init failed");
     return;
   }
   display->clearDisplay();
@@ -25,7 +25,6 @@ void IotsaOLEDMod::setup() {
   delay(500);
   display->clearDisplay();
   display->display();
-  IFDEBUG IotsaSerial.println(" done");
 #ifdef IOTSA_WITH_BLE
   bleApi.setup(serviceUUID, this);
   // Explain to clients what the message characteristic looks like
@@ -119,12 +118,12 @@ bool IotsaOLEDMod::blePutHandler(UUIDstring charUUID) {
       printString(message);
       return true;
   }
-  IotsaSerial.println("OLEDMod: ble: write unknown uuid");
+  IOTSA_LOG("oled", "ble: write of unknown uuid %s", charUUID);
   return false;
 }
 
 bool IotsaOLEDMod::bleGetHandler(UUIDstring charUUID) {
-  IotsaSerial.println("OLEDMod: ble: read unknown uuid");
+  IOTSA_LOG("oled", "ble: read of unknown uuid %s", charUUID);
   return false;
 }
 #endif // IOTSA_WITH_BLE
